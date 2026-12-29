@@ -183,8 +183,10 @@ let fp=true,mode='ban',st={ban:[],kita:[],musuh:[]},filter='R';
 const $=id=>document.getElementById(id),btn=(t,f,c='')=>`<button class="${c}" onclick="${f};gambar()">${t}</button>`;
 const cari=n=>D.find(h=>h.n==n);
 function klik(n){for(let k in st)if(st[k].includes(n)){st[k]=st[k].filter(x=>x!=n);return}
- if(st[mode].length<(mode=='ban'?10:5))st[mode].push(n)}
-let huruf='★';
+ if(st[mode].length<(mode=='ban'?maxBan:5))st[mode].push(n)}
+function reset(){st={ban:[],kita:[],musuh:[]};huruf='★';mode='ban';baru=[];pilih=-1;otomatis={};gambarScan()}
+let huruf='★',maxBan=+((()=>{try{return localStorage.getItem('maxBan')}catch(e){}})()||10);
+function gantiBan(){maxBan=maxBan==10?6:maxBan+2;st.ban=st.ban.slice(0,maxBan);try{localStorage.setItem('maxBan',maxBan)}catch(e){}}
 function gambar(){
  const pakai=[...st.ban,...st.kita,...st.musuh],bebas=D.filter(h=>!pakai.includes(h.n));
  let isi=[];for(let n of st.kita){let l=cari(n).l.find(x=>!isi.includes(x));if(l)isi.push(l)}
@@ -196,7 +198,7 @@ function gambar(){
  const teks=t=>`<div><b>${t.h.n}</b> (${L[t.l]}) ${lawan(t.h).length?'counter '+lawan(t.h).join(', '):t.h.m>1?'meta':'isi lane'}</div>`;
  const awal=!st.kita.length&&!st.musuh.length;
  const meta=bebas.slice().sort((x,y)=>y.m-x.m);
- $('atas').innerHTML=[['ban','Ban'],['musuh','Musuh'],['kita','Kita']].map(([k,t])=>btn(t+' '+st[k].length,`mode='${k}'`,mode==k?'on':'')).join('')+btn('↺','st={ban:[],kita:[],musuh:[]};huruf="★"')+btn(fp?'1st':'2nd','fp=!fp')+btn(mpl?'MPL':'Rank','gantiMeta()')+
+ $('atas').innerHTML=[['ban','Ban'],['musuh','Musuh'],['kita','Kita']].map(([k,t])=>btn(t+' '+st[k].length,`mode='${k}'`,mode==k?'on':'')).join('')+btn('↺ Reset','reset()')+btn(fp?'1st':'2nd','fp=!fp')+btn({6:'Epic',8:'Legend',10:'Mythic'}[maxBan]+' '+maxBan+' ban','gantiBan()')+btn(mpl?'MPL':'Rank','gantiMeta()')+
   '<div class="kecil">'+Object.entries(st).filter(([k,v])=>v.length).map(([k,v])=>`${k}: ${v.join(', ')}`).join(' | ')+'</div>';
  $('saran').innerHTML=(awal?`<div>Saran ban: <b>${meta.slice(0,5).map(h=>h.n).join(', ')}</b></div>`:'')+top.map(teks).join('')+pesan.map(t=>`<div class="kecil">${t}</div>`).join('');
  const daftar=huruf=='★'?D.slice().sort((x,y)=>y.m-x.m).slice(0,28):D.filter(h=>h.n[0]==huruf).sort((x,y)=>x.n.localeCompare(y.n));
@@ -209,18 +211,18 @@ let baru=[],pilih=-1,otomatis={};
 const simpan=()=>{try{localStorage.setItem('contoh',JSON.stringify(contoh))}catch(e){}};
 const sidik=src=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=20;const x=c.getContext('2d');x.drawImage(i,0,0,20,20);ok([...x.getImageData(0,0,20,20).data].filter((v,k)=>k%4<3))};i.src=src});
 const beda=(a,b)=>a.reduce((t,v,k)=>t+Math.abs(v-b[k]),0)/a.length;
-async function hasilScan(arr){baru=[];pilih=-1;mode='musuh';
- for(const src of arr){const f=await sidik(src);let best=null,d=22;
-  for(const c of contoh){const x=beda(f,c.f);if(x<d){d=x;best=c}}
-  if(!best)baru.push({src,f});else if(!st.musuh.includes(best.n)&&st.musuh.length<5){st.musuh.push(best.n);otomatis[best.n]=best}}
- if(baru.length)pilih=0;gambar();gambarScan()}
-function gambarScan(){$('scan').innerHTML=`<button class="on" onclick="Android.scan()">📷 Scan musuh</button>`+
- baru.map((b,i)=>`<img src="${b.src}" width="52" onclick="pilih=${i};gambarScan()" style="margin:2px;border:3px solid ${i==pilih?'#ffc233':'transparent'}">`).join('')+
- (baru.length?'<div class="kecil">Gambar berbingkai itu siapa? Ketuk nama heronya. Kotak kosong abaikan.</div>':'')}
+async function hasilScan(arr){baru=[];pilih=-1;
+ for(const [i,src] of arr.entries()){const k=i<5?'musuh':i<10?'kita':'ban',f=await sidik(src);let best=null,d=22;
+  for(const c of contoh){const x=beda(f,c.f);if((c.k||'musuh')==k&&x<d){d=x;best=c}}
+  if(!best)baru.push({src,f,k});else if(![...st.ban,...st.kita,...st.musuh].includes(best.n)&&st[k].length<(k=='ban'?maxBan:5)){st[k].push(best.n);otomatis[best.n]=best}}
+ if(baru.length){pilih=0;mode=baru[0].k}gambar();gambarScan()}
+function gambarScan(){$('scan').innerHTML=`<button class="on" onclick="Android.scan()">📷 Scan draft</button>`+
+ baru.map((b,i)=>`<img src="${b.src}" width="52" onclick="pilih=${i};mode='${b.k}';gambar();gambarScan()" style="margin:2px;border:3px solid ${i==pilih?'#ffc233':'transparent'}">`).join('')+
+ (baru.length?'<div class="kecil">Gambar berbingkai (${baru[pilih]?.k}) itu siapa? Ketuk nama heronya. Kotak kosong abaikan.</div>':'')}
 const klikAsli=klik;
-klik=n=>{const lama=st.musuh.includes(n);
- if(lama&&otomatis[n]){contoh=contoh.filter(c=>c!==otomatis[n]);delete otomatis[n];simpan()}
+klik=n=>{const ada=Object.values(st).some(v=>v.includes(n)),k=mode;
+ if(ada&&otomatis[n]){contoh=contoh.filter(c=>c!==otomatis[n]);delete otomatis[n];simpan()}
  klikAsli(n);
- if(!lama&&st.musuh.includes(n)&&baru[pilih]){const c={n,f:baru[pilih].f};contoh.push(c);otomatis[n]=c;simpan();baru.splice(pilih,1);pilih=baru.length?0:-1;gambarScan()}};
+ if(!ada&&st[k].includes(n)&&baru[pilih]&&baru[pilih].k==k){const c={n,k,f:baru[pilih].f};contoh.push(c);otomatis[n]=c;simpan();baru.splice(pilih,1);pilih=baru.length?0:-1;if(baru[0])mode=baru[0].k;gambar();gambarScan()}};
 gambar();gambarScan();
 </script>
