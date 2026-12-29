@@ -1,0 +1,204 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:8px;background:linear-gradient(160deg,#0b1026,#1b1140);min-height:100vh;color:#eef;font:13px sans-serif}
+h1{margin:0 0 6px;font-size:16px;color:#ffd35a;letter-spacing:2px;text-align:center}
+button{margin:2px;padding:8px 10px;border:1px solid #3d4a86;border-radius:10px;background:#1d2752;color:#eef;font-weight:bold}
+button:active{transform:scale(.95)}
+.on{background:linear-gradient(#ffdd6b,#e79a00);border-color:#ffe9a0;color:#201300}.x{opacity:.25}
+#atas,#saran,#hero{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:8px;margin-bottom:8px}
+#saran b{color:#7fe3ff}#saran div{padding:4px 0;border-bottom:1px solid #ffffff14}p{margin:6px 0}
+#hero{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}#hero p{grid-column:1/-1}
+</style>
+<h1>⚔ DRAFT HELPER</h1>
+<div id="atas"></div><div id="saran"></div><div id="hero"></div>
+<script>
+// Nama|lane(G E M J R)|meta 0-3|hero yang dia counter. Ubah sesuai patch.
+const D=`Aamon|J|1|Layla,Cecilion
+Akai|R J|1|Gusion,Ling,Fanny
+Aldous|E J|2|Layla,Cecilion,Miya
+Alice|M E|1|Tigreal,Hylos
+Alpha|J E|1|Belerick
+Alucard|J E|1|Layla,Miya
+Angela|R|1|
+Argus|E|3|Bruno,Masha
+Arlott|E|1|Layla,Harith
+Atlas|R|2|Eudora,Estes
+Aulus|J E|3|Belerick
+Aurora|M|1|Ling,Hayabusa
+Badang|E|1|Fanny,Ling,Benedetta
+Balmond|E J|1|Uranus
+Bane|E|2|Estes
+Barats|J E|1|Thamuz
+Baxia|R J|1|Estes,Floryn,Sun,Esmeralda,Ruby,Alpha,Alucard,Kalea,Cici,Khaleed,Thamuz,Yu Zhong,Minotaur,Lapu-Lapu
+Beatrix|G|1|Layla,Miya
+Belerick|R E|3|Ling,Fanny,Hanabi,Claude,Zilong
+Benedetta|E|1|Hanabi,Lesley,Layla
+Brody|G|1|Belerick,Hylos
+Bruno|G|3|Hirara,Belerick
+Carmilla|R|2|
+Cecilion|M|1|Hylos
+Chang’e|M|1|Grock
+Chip|R|1|
+Chou|E R|1|Beatrix,Eudora,Layla,Cecilion,Miya,Clint,Natan
+Cici|E|1|Gatotkaca,Hylos
+Claude|G|1|Sun,Estes
+Clint|G|1|Alpha,Balmond
+Cyclops|M J|1|Ling,Fanny
+Diggie|R|3|Tigreal,Atlas,Eudora,Franco,Guinevere,Selena,Yin,Badang,Jawhead,Silvanna,Khufra,Marcel,Chip,Kaja,Minsitthar
+Dori|M|2|Hirara,Nana,Eudora,Tigreal
+Dyrroth|E|1|Belerick,Gloo,Uranus,Hylos
+Edith|E R|1|Sun,Zilong
+Esmeralda|E M|1|Angela,Rafaela
+Estes|R|3|
+Eudora|M|2|Ling,Fanny,Joy,Hayabusa
+Fanny|J|1|Obsidia,Pharsa,Bruno,Layla,Yve,Novaria,Hanzo,Valir
+Faramis|M R|1|Aurora,Vale
+Floryn|R|3|
+Franco|R|1|Fanny,Ling,Beatrix,Wanwan,Odette,Kagura,Argus,Angela,Faramis,Rafaela
+Fredrinn|J E|2|Saber
+Freya|E J|2|Belerick
+Gatotkaca|R E|1|Lesley,Hanabi
+Gloo|E R|2|Nana,Tigreal
+Gord|M|2|Hylos,Uranus
+Granger|G|1|Layla
+Grock|R E|1|Zilong
+Guinevere|E J|3|Layla,Pharsa,Lylia
+Gusion|J M|1|Pharsa,Layla,Cecilion
+Hanabi|G|1|
+Hanzo|J|1|Pharsa
+Harith|G M|1|Franco,Grock
+Harley|M J|1|Layla,Lesley
+Hayabusa|J|1|Pharsa,Layla,Cecilion
+Helcurt|J R|1|Pharsa,Cecilion,Eudora,Lunox
+Hilda|R E|2|Eudora,Nana
+Hirara|J|3|
+Hylos|R|1|Zilong
+Irithel|G|2|Minotaur
+Ixia|G|1|Belerick
+Jawhead|R E|1|Fanny,Layla
+Johnson|R|1|Pharsa,Cecilion,Layla
+Joy|J|1|Xavier
+Julian|J E|1|Layla
+Kadita|M R|2|Cecilion,Pharsa
+Kagura|M|1|Nana
+Kaja|R|2|Ling,Fanny,Lancelot,Hayabusa,Odette
+Kalea|R E|2|
+Karina|J|1|Layla,Lesley
+Karrie|G|2|Belerick,Gloo,Hilda,Khufra,Hylos,Bane,Terizla,Thamuz,Johnson,Grock,Akai,Barats,Edith,Fredrinn
+Khaleed|E|1|Zilong
+Khufra|R|3|Fanny,Ling,Joy,Lancelot,Wanwan,Benedetta,Granger,Moskov,Gusion,Hayabusa,Karina,Julian,Suyou,Sora,Argus,Mathilda,Nolan
+Kimmy|G M|1|Hylos
+Lancelot|J|1|Obsidia,Xavier,Layla,Hanabi,Brody,Gord,Zhask,Novaria,Zhuxin
+Lapu-Lapu|E|1|Zilong,Alpha
+Layla|G|1|
+Leomord|J|1|Layla
+Lesley|G|1|Uranus
+Ling|J|2|Obsidia,Bruno,Pharsa,Layla,Gord,Yve,Zhask,Zetian,Vexana
+Lolita|R|3|Beatrix,Hanabi,Lesley,Clint,Layla,Irithel,Ixia,Melissa,Chang’e
+Lukas|E J|2|
+Lunox|M|2|Belerick,Gloo,Khufra,Hylos
+Luo Yi|M|1|Tigreal
+Lylia|M|1|Hilda,Grock
+Marcel|R|3|
+Martis|E J|1|Tigreal,Franco
+Masha|E|2|Eudora,Estes
+Mathilda|R|1|
+Melissa|G|3|Fanny,Ling,Saber,Zilong
+Minotaur|R|3|Sun
+Minsitthar|E R|2|Fanny,Ling,Joy,Benedetta,Wanwan,Harith,Roger
+Miya|G|1|
+Moskov|G|2|Estes
+Nana|M|1|Ling,Fanny,Saber,Aldous
+Natalia|R J|1|Layla,Pharsa,Cecilion,Lesley,Brody,Karrie,Aurora
+Natan|G|2|Belerick
+Nolan|J|2|Obsidia,Xavier
+Novaria|M|2|Grock
+Obsidia|G|3|
+Odette|M|1|Zilong
+Paquito|E J|2|Layla
+Pharsa|M|1|Estes,Floryn
+Phoveus|E|1|Lancelot,Joy,Fanny,Wanwan,Benedetta,Chou,Leomord,Lukas,Arlott,X.Borg,Dyrroth
+Popol and Kupa|G|3|
+Rafaela|R|3|Natalia,Aamon,Helcurt
+Roger|J|1|Layla
+Ruby|E R|1|Lancelot,Paquito,Chou
+Saber|J R|3|Hirara,Fanny,Ling,Claude,Beatrix,Hayabusa,Layla,Miya,Lesley,Granger,Clint,Irithel,Ixia,Karrie,Moskov,Natan,Kimmy,Obsidia,Cecilion,Lunox,Vale,Xavier,Luo Yi,Valentina,Harley,Kagura,Chang’e,Lylia,Gusion,Aamon,Natalia,Hanzo,Yi Sun-shin,Diggie,Cyclops,Dori,Kadita
+Selena|R M|1|Layla,Cecilion
+Silvanna|E|1|Harith,Wanwan
+Sora|E J|1|
+Sun|E J|3|Belerick,Estes
+Suyou|J E|1|
+Terizla|E|1|Zilong
+Thamuz|E|1|Alpha
+Tigreal|R|1|Sun,Claude
+Uranus|E|1|Alice
+Vale|M|1|Hylos
+Valentina|M|1|Atlas,Tigreal
+Valir|M|2|Sun,Hilda,Freya,Masha,Aldous,Popol and Kupa,Martis,Alucard,Aulus,Lukas,Terizla,Khufra,Carmilla,Lolita,Johnson,Baxia,Phoveus
+Vexana|M|1|Estes
+Wanwan|G|1|Belerick,Minotaur
+X.Borg|E|1|Uranus,Belerick
+Xavier|M|3|
+Yi Sun-shin|J|1|Pharsa
+Yin|J E|1|Layla,Pharsa,Cecilion
+Yu Zhong|E|1|Esmeralda,Uranus
+Yve|M|1|Tigreal,Melissa,Popol and Kupa
+Zetian|M|1|
+Zhask|M|1|Hylos
+Zhuxin|M|1|Fanny,Ling
+Zilong|E J|1|Layla,Miya`.split('\n').map(s=>{let [n,l,m,c]=s.split('|');return{n,l:l.split(' '),m:+m,c:c?c.split(','):[]}});
+const L={G:'Gold',E:'EXP',M:'Mid',J:'Jungle',R:'Roam'};
+const tag=s=>s.split(',');
+const TB=tag('Belerick,Gloo,Hilda,Khufra,Minotaur,Atlas,Tigreal,Baxia,Franco,Fredrinn,Masha,Estes,Lukas'),
+ TANK=TB.filter(n=>n!='Estes'),
+ ASN=tag('Hirara,Saber,Nolan,Ling,Fanny,Lancelot,Joy'),
+ ANTI=tag('Karrie,Valir,Lunox,Claude,Wanwan,Dyrroth,Argus');
+// Susunan: seimbangkan EXP, Roam, Jungle tim kita dan baca tebalnya musuh
+function atur(){
+ const kita=st.kita,tebal=st.musuh.filter(n=>TANK.includes(n)).length;
+ const peran=l=>kita.map(cari).find(h=>h.l[0]==l);
+ const e=peran('E'),r=peran('R'),j=peran('J'),b={},pesan=[];
+ const tb=h=>h&&TANK.includes(h.n);
+ if(tebal>=2){b.anti=3;b.asn=-3;pesan.push('Musuh tebal: hindari assassin, ambil damage anti tank (Gold/Mid/EXP).')}
+ if(tb(e)&&tb(r)){b.J=tebal>=2?'damage':'asn';pesan.push('EXP dan Roam tebal: Jungle '+(tebal>=2?'damage anti tank.':'assassin.'))}
+ else if(e&&!tb(e)){b.J='tank';pesan.push('EXP damage: Jungle tebal.')}
+ if(j&&!tb(j)&&!e){b.E='tank';pesan.push('Jungle damage: EXP tebal.')}
+ if(!kita.some(n=>TANK.includes(n))&&kita.length>=2)pesan.push('Tim belum punya frontline!');
+ return{b,pesan}}
+function bonus(h,l,b){let x=0;
+ if(b.anti&&ANTI.includes(h.n))x+=b.anti;
+ if(b.asn&&ASN.includes(h.n))x+=b.asn;
+ if(l=='J'&&b.J=='asn'&&ASN.includes(h.n))x+=4;
+ if(l=='J'&&b.J=='damage'&&!TANK.includes(h.n)&&!ASN.includes(h.n))x+=3;
+ if(b[l]=='tank'&&TANK.includes(h.n))x+=4;
+ return x}
+const RANK=D.map(h=>h.m),PRO={Freya:3,Atlas:3,Fanny:3,Marcel:3,Hirara:3,Paquito:3,Belerick:2,Nolan:2,Aulus:2};
+let mpl=false;
+function gantiMeta(){mpl=!mpl;D.forEach((h,i)=>h.m=mpl?(PRO[h.n]??Math.min(RANK[i],1)):RANK[i])}
+let fp=true,mode='ban',st={ban:[],kita:[],musuh:[]},filter='R';
+const $=id=>document.getElementById(id),btn=(t,f,c='')=>`<button class="${c}" onclick="${f};gambar()">${t}</button>`;
+const cari=n=>D.find(h=>h.n==n);
+function klik(n){for(let k in st)if(st[k].includes(n)){st[k]=st[k].filter(x=>x!=n);return}
+ if(st[mode].length<(mode=='ban'?10:5))st[mode].push(n)}
+function gambar(){
+ const pakai=[...st.ban,...st.kita,...st.musuh],bebas=D.filter(h=>!pakai.includes(h.n));
+ let isi=[];for(let n of st.kita){let l=cari(n).l.find(x=>!isi.includes(x));if(l)isi.push(l)}
+ const skor=h=>h.m+3*h.c.filter(x=>st.musuh.includes(x)).length-2*st.musuh.filter(x=>cari(x).c.includes(h.n)).length;
+ const urut=a=>a.sort((x,y)=>skor(y)-skor(x));
+ $('atas').innerHTML=btn(mpl?'Meta: MPL S18':'Meta: Ranked','gantiMeta()')+btn(fp?'Kita FIRST pick':'Kita SECOND pick','fp=!fp','on')+btn('Reset','st={ban:[],kita:[],musuh:[]}')+
+  '<p>Isi: '+[['ban','Ban'],['kita','Tim kita'],['musuh','Musuh']].map(([k,t])=>btn(t,`mode='${k}'`,mode==k?'on':'')).join('')+'</p>'+
+  Object.entries(st).map(([k,v])=>`<div>${k}: ${v.join(', ')||'-'}</div>`).join('');
+ const kuat=urut(bebas.filter(h=>h.m==3));
+ let ban;
+ if(fp){const inti=kuat[0];const c=inti?bebas.filter(h=>h.c.includes(inti.n)).map(h=>h.n):[];
+  ban=(inti?`Amankan <b>${inti.n}</b> di pick pertama. Ban counternya: ${c.join(', ')||'belum ada data'}. `:'')+'Ban meta lain: '+kuat.slice(1,4).map(h=>h.n).join(', ')}
+ else ban='Musuh pick duluan, ban: '+kuat.slice(0,5).map(h=>h.n).join(', ');
+ const{b,pesan}=atur();
+ const susun=Object.keys(L).filter(l=>!isi.includes(l)).map(l=>`<div><b>${L[l]}</b>: ${bebas.filter(h=>h.l.includes(l)).sort((x,y)=>skor(y)+bonus(y,l,b)-skor(x)-bonus(x,l,b)).slice(0,3).map(h=>{
+  const k=h.c.filter(x=>st.musuh.includes(x));return h.n+(k.length?` (lawan ${k})`:'')}).join(', ')}</div>`).join('');
+ $('saran').innerHTML=`<p>${ban}</p><p>Urutan: ${fp?'Kita 1, Musuh 2, Kita 2, Musuh 2, Kita 2, Musuh 1':'Musuh 1, Kita 2, Musuh 2, Kita 2, Musuh 2, Kita 1'}</p>${st.musuh.map(m=>`<div>Counter <b>${m}</b>: ${bebas.filter(h=>h.c.includes(m)).map(h=>h.n).join(', ')||'belum ada data'}</div>`).join('')}${pesan.map(t=>`<p style="color:#ffcf4d">${t}</p>`).join('')}${susun}`;
+ $('hero').innerHTML='<p>'+Object.keys(L).map(l=>btn(L[l],`filter='${l}'`,filter==l?'on':'')).join('')+'</p>'+
+  D.filter(h=>h.l.includes(filter)).map(h=>btn(h.n,`klik('${h.n}')`,pakai.includes(h.n)?'x':'')).join('');
+}
+gambar();
+</script>
