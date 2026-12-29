@@ -2,6 +2,13 @@ package id.baca.draft;
 
 import android.app.*;
 import android.content.Intent;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.hardware.display.*;
+import android.media.*;
+import android.media.projection.*;
+import android.util.DisplayMetrics;
+import android.webkit.JavascriptInterface;
 import android.graphics.PixelFormat;
 import android.net.Uri;
 import android.os.*;
@@ -21,10 +28,16 @@ public class MainActivity extends Activity {
                         Uri.parse("package:" + getPackageName())));
                 return;
             }
-            startForegroundService(new Intent(this, Svc.class));
-            moveTaskToBack(true);
+            MediaProjectionManager m = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+            startActivityForResult(m.createScreenCaptureIntent(), 1);
         });
         setContentView(mulai);
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        if (res != RESULT_OK) return;
+        startForegroundService(new Intent(this, Svc.class).putExtra("res", res).putExtra("data", data));
+        moveTaskToBack(true);
     }
 
     public static class Svc extends Service {
@@ -32,6 +45,68 @@ public class MainActivity extends Activity {
         private Button tombol;
         private WebView web;
         private boolean buka;
+        private MediaProjection mp;
+        private VirtualDisplay vd;
+        private final Handler h = new Handler(Looper.getMainLooper());
+
+        @Override public int onStartCommand(Intent i, int flags, int id) {
+            if (i == null || mp != null) return START_NOT_STICKY;
+            mp = getSystemService(MediaProjectionManager.class)
+                    .getMediaProjection(i.getIntExtra("res", 0), i.getParcelableExtra("data"));
+            mp.registerCallback(new MediaProjection.Callback() {
+                @Override public void onStop() { stopSelf(); }
+            }, h);
+            DisplayMetrics d = ukuran();
+            vd = mp.createVirtualDisplay("draft", d.widthPixels, d.heightPixels, d.densityDpi,
+                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, null, null, h);
+            return START_NOT_STICKY;
+        }
+
+        private DisplayMetrics ukuran() {
+            DisplayMetrics d = new DisplayMetrics();
+            wm.getDefaultDisplay().getRealMetrics(d);
+            return d;
+        }
+
+        @JavascriptInterface public void scan() {
+            h.post(() -> {
+                if (buka) geser();
+                tombol.setVisibility(View.INVISIBLE);
+                h.postDelayed(this::ambil, 350);
+            });
+        }
+
+        private void ambil() {
+            DisplayMetrics d = ukuran();
+            int w = d.widthPixels, t = d.heightPixels;
+            ImageReader r = ImageReader.newInstance(w, t, PixelFormat.RGBA_8888, 2);
+            r.setOnImageAvailableListener(x -> {
+                x.setOnImageAvailableListener(null, null);
+                Image img = x.acquireLatestImage();
+                Image.Plane pl = img.getPlanes()[0];
+                Bitmap bm = Bitmap.createBitmap(pl.getRowStride() / pl.getPixelStride(), t, Bitmap.Config.ARGB_8888);
+                bm.copyPixelsFromBuffer(pl.getBuffer());
+                img.close();
+                vd.setSurface(null);
+                x.close();
+                StringBuilder js = new StringBuilder("hasilScan([");
+                for (int n = 0; n < 5; n++) {
+                    // posisi 5 kotak pick musuh, diukur dari layar 1600x720
+                    Bitmap k = Bitmap.createBitmap(bm, w * 1440 / 1600, t * (89 + 115 * n) / 720,
+                            w * 110 / 1600, t * 85 / 720);
+                    java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                    Bitmap.createScaledBitmap(k, 66, 51, true).compress(Bitmap.CompressFormat.PNG, 100, o);
+                    js.append("'data:image/png;base64,")
+                      .append(android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP))
+                      .append("',");
+                }
+                tombol.setVisibility(View.VISIBLE);
+                geser();
+                web.evaluateJavascript(js.append("])").toString(), null);
+            }, h);
+            vd.resize(w, t, d.densityDpi);
+            vd.setSurface(r.getSurface());
+        }
 
         @Override public IBinder onBind(Intent i) { return null; }
 
@@ -45,6 +120,8 @@ public class MainActivity extends Activity {
             wm = getSystemService(WindowManager.class);
             web = new WebView(this);
             web.getSettings().setJavaScriptEnabled(true);
+            web.getSettings().setDomStorageEnabled(true);
+            web.addJavascriptInterface(this, "Android");
             web.loadUrl("file:///android_asset/index.html");
 
             tombol = new Button(this);
@@ -97,6 +174,8 @@ public class MainActivity extends Activity {
 
         @Override public void onDestroy() {
             if (buka) wm.removeView(web);
+            if (vd != null) vd.release();
+            if (mp != null) mp.stop();
             wm.removeView(tombol);
             web.destroy();
         }
