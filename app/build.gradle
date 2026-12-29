@@ -11,3 +11,14 @@ android {
         versionName '1.0'
     }
 }
+
+android {
+    signingConfigs {
+        debug {
+            storeFile rootProject.file('kunci.jks')
+            storePassword 'android'
+            keyAlias 'draft'
+            keyPassword 'android'
+        }
+    }
+}
