@@ -90,10 +90,13 @@ public class MainActivity extends Activity {
                 vd.setSurface(null);
                 x.close();
                 StringBuilder js = new StringBuilder("hasilScan([");
-                for (int n = 0; n < 5; n++) {
-                    // posisi 5 kotak pick musuh, diukur dari layar 1600x720
-                    Bitmap k = Bitmap.createBitmap(bm, w * 1440 / 1600, t * (89 + 115 * n) / 720,
-                            w * 110 / 1600, t * 85 / 720);
+                for (int n = 0; n < 20; n++) {
+                    // 0-4 pick musuh (kanan), 5-9 tim kita (kiri), diukur dari layar 1600x720
+                    // 10-19: ikon ban di baris atas (kiri lalu kanan)
+                    int cx = n < 15 ? 90 + 73 * (n - 10) : 1217 + 73 * (n - 15);
+                    Bitmap k = n >= 10 ? Bitmap.createBitmap(bm, w * (cx - 16) / 1600, t * 10 / 720,
+                            w * 32 / 1600, t * 32 / 720) : Bitmap.createBitmap(bm, w * (n < 5 ? 1440 : 90) / 1600, t * (89 + 115 * (n % 5)) / 720,
+                            w * (n < 5 ? 110 : 82) / 1600, t * 85 / 720);
                     java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
                     Bitmap.createScaledBitmap(k, 66, 51, true).compress(Bitmap.CompressFormat.PNG, 100, o);
                     js.append("'data:image/png;base64,")
